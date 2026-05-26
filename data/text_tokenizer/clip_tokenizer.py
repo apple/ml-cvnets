@@ -7,16 +7,26 @@ import argparse
 
 import torch
 from torch import Tensor
-from torchtext.transforms import CLIPTokenizer
 
 from data.text_tokenizer import TOKENIZER_REGISTRY, BaseTokenizer
 from utils import logger
 from utils.download_utils import get_local_path
 
+try:
+    from torchtext.transforms import CLIPTokenizer
+except (ImportError, OSError):
+    CLIPTokenizer = None
+
 
 @TOKENIZER_REGISTRY.register(name="clip")
 class ClipTokenizer(BaseTokenizer):
     def __init__(self, opts, *args, **kwargs):
+        if CLIPTokenizer is None:
+            logger.error(
+                "torchtext is not available. Please install a compatible version "
+                "of torchtext to use the CLIP tokenizer."
+            )
+
         merges_path = getattr(opts, "text_tokenizer.clip.merges_path", None)
         if merges_path is None:
             logger.error(

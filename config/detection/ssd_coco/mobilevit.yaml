@@ -7,8 +7,8 @@ common:
   auto_resume: true
   mixed_precision: true
 dataset:
-  root_train: "/mnt/vision_datasets/coco"
-  root_val: "/mnt/vision_datasets/coco"
+  root_train: "/content/data/train2017"
+  root_val: "/content/data/val2017"
   name: "coco_ssd"
   category: "detection"
   train_batch_size0: 32 # effective batch size is 128 (32 * 4 GPUs)

@@ -31,7 +31,7 @@ class COCOSegmentationDataset(BaseImageSegmentationDataset):
         ann_file = os.path.join(
             self.root, "annotations/instances_{}{}.json".format(split, year)
         )
-        self.img_dir = os.path.join(self.root, "images/{}{}".format(split, year))
+        self.img_dir = self.root
         self.split = split
         self.coco = COCO(ann_file)
         self.coco_mask = mask
