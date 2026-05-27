@@ -52,7 +52,7 @@ class COCODetection(BaseDetectionDataset):
         logger.disable_printing()
 
         self.coco = COCO(ann_file)
-        self.img_dir = os.path.join(self.root, "images/{}{}".format(split, year))
+        self.img_dir = self.root
         self.ids = (
             list(self.coco.imgToAnns.keys())
             if self.is_training
@@ -139,9 +139,17 @@ class COCODetection(BaseDetectionDataset):
 
         transform_fn = self.get_augmentation_transforms(size=(crop_size_h, crop_size_w))
 
-        image_id = self.ids[img_index]
+        num_images = len(self.ids)
+        for _ in range(num_images):
+            image_id = self.ids[img_index]
 
-        image, img_name = self.get_image(image_id=image_id)
+            image, img_name = self.get_image(image_id=image_id)
+            if image is not None:
+                break
+            # corrupted image; try next
+            img_index = (img_index + 1) % num_images
+        else:
+            raise RuntimeError("All images in the dataset are corrupted.")
         im_width, im_height = image.size
 
         boxes, labels, mask = self.get_boxes_and_labels(
