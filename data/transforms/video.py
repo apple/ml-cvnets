@@ -16,8 +16,26 @@ import psutil
 import torch
 import torchaudio
 from torch.nn import functional as F
-from torchvision.io import write_video
 from torchvision.transforms import functional as FV
+
+try:
+    import cv2
+
+    def write_video(filename: str, video_array: torch.Tensor, fps: float):
+        """Write video using OpenCV (replacement for removed torchvision.io.write_video)."""
+        video_array = video_array.cpu().numpy()  # (N, H, W, C) uint8
+        n_frames = video_array.shape[0]
+        h, w = video_array.shape[1:3]
+        fourcc = cv2.VideoWriter_fourcc(*"mp4v")
+        out = cv2.VideoWriter(str(filename), fourcc, fps, (w, h))
+        for i in range(n_frames):
+            frame = video_array[i]
+            # cv2 expects BGR
+            frame_bgr = cv2.cvtColor(frame, cv2.COLOR_RGB2BGR)
+            out.write(frame_bgr)
+        out.release()
+except ImportError:
+    from torchvision.io import write_video
 
 from data.transforms import TRANSFORMATIONS_REGISTRY, BaseTransformation
 from data.transforms.utils import *
